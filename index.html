@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INDUSTRIAL SIMULATOR | Diseño de planta aurífera</title>
+<style>
+:root{--bg:#0b141c;--panel:#14232e;--panel2:#1a2d39;--line:#304957;--text:#e8f0f4;--muted:#9bb0bc;--gold:#e5b34c;--green:#62d39b;--red:#e47d69;--blue:#63b8d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:700}
+.primary{background:var(--gold);color:#17232b}.secondary{background:#263c49;color:var(--text);border:1px solid #466170}.danger{background:#673d3b;color:white}
+header{height:auto;min-height:64px;padding:13px 3%;display:flex;align-items:center;justify-content:space-between;gap:15px;background:#111f29;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:1px;color:var(--gold);font-size:17px}.header-right{color:var(--muted);font-size:12px}
+.shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 64px)}
+aside{background:#101d26;border-right:1px solid var(--line);padding:18px 13px}
+.project-name{font-weight:800;font-size:15px;margin:3px 7px 4px}.project-sub{font-size:11px;color:var(--muted);margin:0 7px 18px}
+.nav-title{font-size:10px;color:#78909d;letter-spacing:1.5px;margin:18px 8px 8px}
+.nav button{display:flex;width:100%;text-align:left;align-items:center;gap:9px;background:transparent;color:#bdcbd2;margin:3px 0;padding:11px 9px;border:1px solid transparent;font-size:12px}
+.nav button.active{background:#203542;border-color:#466170;color:var(--gold)}
+.nav button:disabled{opacity:.35;cursor:not-allowed}
+.aside-metric{background:#172a36;border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:18px}
+.aside-metric small{color:var(--muted)}.aside-metric strong{display:block;font-size:20px;color:var(--gold);margin-top:3px}
+main{padding:22px;min-width:0;max-width:1600px;width:100%;margin:auto}
+.page{display:none}.page.active{display:block}
+h1{font-size:25px;margin:0 0 5px}h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 18px}.grid{display:grid;gap:14px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.card.soft{background:var(--panel2)}
+.kpi{font-size:23px;font-weight:800;color:var(--gold);margin-top:4px}.kpi-label{color:var(--muted);font-size:11px}
+label{display:block;color:#cbd7dd;font-size:12px;margin:0 0 6px}
+input[type=text],input[type=number],select{width:100%;padding:9px;background:#0e1b24;color:var(--text);border:1px solid #3c5664;border-radius:7px;outline:none}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.field{margin-bottom:13px}.field small{color:var(--muted);font-size:10px}
+.value{float:right;color:var(--gold);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#263e4b;color:#c4d4dc}.tag.good{background:#183e34;color:#83e1b2}.tag.warn{background:#49362a;color:#f0c17a}.tag.bad{background:#4b2c2b;color:#f0a094}
+.progress{height:7px;background:#263b47;border-radius:20px;overflow:hidden;margin:9px 0 14px}.progress>div{height:100%;background:var(--gold);width:0%;transition:.25s}
+.chapter-list{display:grid;gap:8px}.chapter-item{border:1px solid var(--line);background:#172a36;border-radius:9px;padding:11px;text-align:left;color:var(--text);display:flex;gap:10px;align-items:center}.chapter-item.active{border-color:var(--gold)}.chapter-item:disabled{opacity:.35;cursor:not-allowed}.chapter-item small{display:block;color:var(--muted);font-size:10px}
+.visual{background:#0d1b24;border:1px solid #314b59;border-radius:10px;padding:10px;min-height:230px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.visual svg{width:100%;max-height:340px}.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:9px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.equipment{border:1px solid var(--line);background:#192d39;padding:12px;border-radius:9px;cursor:pointer}.equipment.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.equipment strong{display:block;margin:4px 0}.equipment small{color:var(--muted)}
+.resultbar{height:10px;background:#304651;border-radius:10px;overflow:hidden}.resultbar span{display:block;height:100%;background:var(--green);transition:width .25s}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table td,.table th{padding:9px;border-bottom:1px solid var(--line);text-align:left}.table th{color:var(--muted);font-weight:600}
+.note{font-size:11px;color:var(--muted);line-height:1.5}.callout{padding:11px;border-radius:8px;background:#102a35;border-left:3px solid var(--blue);color:#c5d7df;font-size:12px;margin-top:10px}.warning{border-left-color:var(--gold);background:#30291e}.alarm{border-left-color:var(--red);background:#321f22}
+.flow{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:10px 0}.flowbox{padding:9px 10px;background:#203947;border:1px solid #527080;border-radius:7px;font-size:11px;text-align:center}.arrow{color:var(--gold);font-size:18px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tabs button{font-size:11px;padding:8px 10px}.tabs button.active{background:var(--gold);color:#15232b}
+.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.metricline{display:grid;grid-template-columns:120px 1fr 50px;align-items:center;gap:8px;font-size:11px;margin:9px 0}
+.smallmuted{color:var(--muted);font-size:11px}
+footer{color:#667e8b;text-align:center;padding:20px;font-size:10px}
+@keyframes flow{to{stroke-dashoffset:-28}}.flowline{stroke-dasharray:8 7;animation:flow 1.5s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}.rotor{transform-origin:center;animation:rotate 4s linear infinite}
+@media(max-width:950px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.chapter-list{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}.aside-metric{display:none}}
+@media(max-width:700px){main{padding:13px}.grid.two,.grid.three,.grid.four{grid-template-columns:1fr}.chapter-list{grid-template-columns:repeat(5,150px)}header{position:static}.header-right{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">⚙ INDUSTRIAL SIMULATOR</div>
+ <div class="header-right">DISEÑO CONCEPTUAL · PLANTA DE PROCESAMIENTO DE ORO</div>
+</header>
+<div class="shell">
+<aside>
+ <div class="project-name" id="sideProject">Proyecto Aurora</div>
+ <div class="project-sub">Panel de ingeniería · Modelo educativo</div>
+ <div class="nav-title">CENTRO DE CONTROL</div>
+ <div class="nav" id="navigation">
+  <button class="active" data-page="dashboard">▦ <span>Panel general</span></button>
+  <button data-page="chapter1">01 <span>Caracterización</span></button>
+  <button data-page="chapter2" disabled>02 <span>Conminución</span></button>
+  <button data-page="chapter3" disabled>03 <span>Concentración y extracción</span></button>
+  <button data-page="chapter4" disabled>04 <span>Recuperación y residuos</span></button>
+  <button data-page="chapter5" disabled>05 <span>Control y optimización</span></button>
+  <button data-page="report" disabled>▤ <span>Informe técnico</span></button>
+ </div>
+ <div class="aside-metric"><small>Progreso del proyecto</small><strong id="sideProgress">0%</strong><div class="progress"><div id="sideProgressBar"></div></div></div>
+ <div class="aside-metric"><small>Oro contenido estimado</small><strong id="sideGold">—</strong><small>g/h de alimentación</small></div>
+ <p class="note" style="margin:14px 5px">Los capítulos se habilitan al completar la revisión de diseño de la etapa anterior.</p>
+</aside>
+
+<main>
+<section class="page active" id="dashboard">
+ <div class="between"><div><h1>Panel general de la planta</h1><p class="sub">Consola central del proyecto y estado del diseño.</p></div><span class="tag warn" id="projectStatus">PROYECTO EN DISEÑO</span></div>
+ <div class="grid four">
+  <div class="card"><div class="kpi-label">Capacidad de diseño</div><div class="kpi" id="dashCapacity">—</div><div class="smallmuted">toneladas por día</div></div>
+  <div class="card"><div class="kpi-label">Ley de oro</div><div class="kpi" id="dashGrade">—</div><div class="smallmuted">gramos por tonelada</div></div>
+  <div class="card"><div class="kpi-label">Recuperación estimada</div><div class="kpi" id="dashRecovery">—</div><div class="smallmuted">modelo académico</div></div>
+  <div class="card"><div class="kpi-label">Producción estimada</div><div class="kpi" id="dashProduction">—</div><div class="smallmuted">gramos de oro por día</div></div>
+ </div>
+ <div class="grid two" style="margin-top:14px">
+  <div class="card"><h2>Identidad del proyecto</h2>
+   <div class="field"><label>Nombre del proyecto</label><input id="projectName" type="text" value="Proyecto Aurora"></div>
+   <div class="field"><label>Metal de interés</label><select disabled><option>Oro (Au)</option></select></div>
+   <div class="field"><label>Mineralogía seleccionada</label><div id="dashMineralogy" class="tag">Pendiente de caracterización</div></div>
+   <div class="field"><label>Presupuesto conceptual disponible (USD)</label><input id="budget" type="number" min="10000" max="100000000" value="5000000"></div>
+   <button class="primary" onclick="saveProject()">Guardar proyecto</button>
+  </div>
+  <div class="card"><h2>Diagrama general de proceso</h2><div id="dashboardFlow" class="visual"></div><div class="legend"><span><i class="dot" style="background:#d5a24a"></i>Mineral / concentrado</span><span><i class="dot" style="background:#55b9d5"></i>Pulpa / solución</span><span><i class="dot" style="background:#63d39b"></i>Producto recuperado</span></div></div>
+ </div>
+ <div class="grid two" style="margin-top:14px">
+  <div class="card"><h2>Estado de capítulos</h2><div id="dashboardChapters" class="chapter-list"></div></div>
+  <div class="card"><h2>Indicadores de diseño</h2><div id="dashboardIndicators"></div><p class="note">Los indicadores se recalculan desde el estado global del proyecto. Si falta información, se muestran como pendientes.</p></div>
+ </div>
+</section>
+
+<section class="page" id="chapter1">
+ <div class="between"><div><h1>01 · Caracterización del mineral</h1><p class="sub">Define las propiedades que condicionarán el diseño de toda la planta.</p></div><span class="tag">ENTRADA DE DISEÑO</span></div>
+ <div class="grid two">
+  <div class="card"><h2>Ficha de la muestra</h2>
+   <div class="field"><label>Nombre de la muestra</label><input id="sampleName" type="text" value="Muestra aurífera A-01"></div>
+   <div class="field"><label>Ley de oro <span class="value" id="gradeVal"></span></label><input id="grade" type="range" min="0.5" max="20" step=".1" value="4.2"></div>
+   <div class="field"><label>Dureza del mineral <span class="value" id="hardnessVal"></span></label><input id="hardness" type="range" min="1" max="10" step=".1" value="6"></div>
+   <div class="field"><label>Tamaño inicial de alimentación <span class="value" id="feedSizeVal"></span></label><input id="feedSize" type="range" min="20" max="500" step="5" value="250"></div>
+   <div class="field"><label>Humedad <span class="value" id="moistureVal"></span></label><input id="moisture" type="range" min="0" max="15" step=".5" value="3"></div>
+   <div class="field"><label>Densidad del mineral <span class="value" id="densityVal"></span></label><input id="density" type="range" min="2" max="5" step=".05" value="2.8"></div>
+   <div class="field"><label>Grado de liberación estimado <span class="value" id="liberationVal"></span></label><input id="liberation" type="range" min="10" max="100" step="1" value="65"></div>
+   <div class="field"><label>Capacidad deseada (t/día) <span class="value" id="capacityVal"></span></label><input id="capacity" type="range" min="100" max="5000" step="50" value="1200"></div>
+  </div>
+  <div class="card"><h2>Mineralogía y aspecto de la muestra</h2>
+   <div class="field"><label>Escenario mineralógico</label><select id="mineralogy"><option value="free">Oro libre / mineral no refractario</option><option value="sulfide">Oro asociado a sulfuros</option><option value="refractory">Mineral refractario complejo</option></select></div>
+   <div class="field"><label>Presencia de oro</label><select id="goldOccurrence"><option value="free">Principalmente oro libre</option><option value="mixed">Oro libre y asociado</option><option value="associated">Principalmente asociado</option></select></div>
+   <div class="visual" id="sampleVisual"></div>
+   <div class="grid three" style="margin-top:10px">
+    <div><div class="kpi" id="sampleGold">4.2</div><div class="kpi-label">g/t Au</div></div>
+    <div><div class="kpi" id="sampleHard">Media</div><div class="kpi-label">Dureza</div></div>
+    <div><div class="kpi" id="sampleLiberation">65%</div><div class="kpi-label">Liberación</div></div>
+   </div>
+   <div class="callout" id="mineralAdvice">Recomendación de ruta según mineralogía.</div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px"><h2>Decisión de ruta de procesamiento</h2>
+  <div class="field"><label>Ruta conceptual propuesta</label><select id="route"><option value="gravity-cil">Concentración gravimétrica + CIL</option><option value="cil">CIL directo</option><option value="flotation-cil">Concentración por flotación conceptual + tratamiento posterior</option></select></div>
+  <div id="routeFeedback" class="callout">La compatibilidad se evaluará con las propiedades seleccionadas.</div>
+  <div class="actions"><button class="primary" onclick="completeChapter(1)">Validar caracterización y desbloquear capítulo 2</button></div>
+ </div>
+</section>
+
+<section class="page" id="chapter2">
+ <div class="between"><div><h1>02 · Trituración, molienda y clasificación</h1><p class="sub">Construye el circuito de preparación. Los datos se conectan con la capacidad y mineralogía del capítulo 1.</p></div><span class="tag">CONMINUCIÓN</span></div>
+ <div class="grid two">
+  <div class="card"><h2>Selección de trituradora</h2><div id="crusherChoices" class="grid two"></div>
+   <div class="callout" id="crusherAdvice"></div>
+   <div class="grid two" style="margin-top:12px">
+    <div class="field"><label>Caudal de alimentación (t/h)</label><input id="crusherFeed" type="number" min="1" max="500" value="50"></div>
+    <div class="field"><label>Tamaño de producto (mm)</label><input id="crusherProduct" type="number" min="5" max="100" value="25"></div>
+    <div class="field"><label>Número de etapas</label><select id="crusherStages"><option>1</option><option selected>2</option><option>3</option></select></div>
+    <div class="field"><label>Relación de reducción calculada</label><div class="kpi" id="reductionRatio">10.0 : 1</div></div>
+   </div>
+  </div>
+  <div class="card"><h2>Selección del molino</h2><div id="millChoices" class="grid three"></div>
+   <div class="callout" id="millAdvice"></div>
+   <div class="grid two" style="margin-top:12px">
+    <div class="field"><label>Tamaño de alimentación al molino (mm)</label><input id="millFeed" type="number" min="1" max="100" value="25"></div>
+    <div class="field"><label>Tamaño de producto final (mm)</label><input id="millProduct" type="number" min=".05" max="2" step=".05" value=".15"></div>
+    <div class="field"><label>Caudal de molienda (t/h)</label><input id="millRate" type="number" min="1" max="500" value="50"></div>
+    <div class="field"><label>Índice de condición de molienda</label><input id="grindCondition" type="range" min="20" max="100" value="70"><small id="grindConditionVal">70/100</small></div>
+   </div>
+  </div>
+ </div>
+ <div class="grid two" style="margin-top:14px">
+  <div class="card"><h2>Clasificación y recirculación</h2>
+   <div class="field"><label>Configuración del circuito</label><select id="classification"><option value="open">Circuito abierto</option><option value="closed" selected>Circuito cerrado con clasificación</option><option value="cyclone">Circuito cerrado con hidrociclón conceptual</option><option value="screen">Clasificación mediante zaranda</option></select></div>
+   <div class="field"><label>Fracción de retorno estimada <span class="value" id="returnVal">35%</span></label><input id="returnFraction" type="range" min="0" max="80" value="35"></div>
+   <div class="grid three"><div><div class="kpi" id="freshFeed">50</div><div class="kpi-label">Alimentación fresca t/h</div></div><div><div class="kpi" id="circulatingLoad">0%</div><div class="kpi-label">Carga circulante</div></div><div><div class="kpi" id="totalFlow">50</div><div class="kpi-label">Flujo interno t/h</div></div></div>
+  </div>
+  <div class="card"><h2>Transporte y equipos auxiliares</h2>
+   <div class="field"><label>Equipo de transporte</label><select id="transport"><option value="belt">Cinta transportadora</option><option value="pump">Bomba para pulpa (modelo conceptual)</option><option value="feeder">Alimentador</option></select></div>
+   <div class="field"><label>Capacidad nominal del equipo (t/h)</label><input id="transportCapacity" type="number" min="1" max="1000" value="70"></div>
+   <div class="field"><label>Factor de disponibilidad (%)</label><input id="availability" type="range" min="50" max="100" value="90"><small id="availabilityVal">90%</small></div>
+   <div class="callout" id="transportAdvice"></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px"><h2>Diagrama dinámico del circuito</h2><div class="visual" id="comminutionDiagram"></div><div class="note">Las corrientes se calculan desde el caudal fresco, el retorno y los tamaños definidos. La carga circulante es una aproximación didáctica.</div>
+  <div class="actions"><button class="primary" onclick="completeChapter(2)">Validar circuito y desbloquear capítulo 3</button></div>
+ </div>
+</section>
+
+<section class="page" id="chapter3">
+ <div class="between"><div><h1>03 · Concentración y extracción</h1><p class="sub">El tamaño de molienda, la liberación y la mineralogía alimentan este modelo.</p></div><span class="tag">RECUPERACIÓN METALÚRGICA</span></div>
+ <div class="grid two">
+  <div class="card"><h2>Concentración gravimétrica</h2>
+   <div class="field"><label>¿Incorporar concentración gravimétrica?</label><select id="gravityEnabled"><option value="yes">Sí, incluir etapa gravimétrica</option><option value="no">No, enviar directamente a CIL</option></select></div>
+   <div class="field"><label>Equipo conceptual</label><select id="gravityEquipment"><option value="centrifugal">Concentrador centrífugo</option><option value="table">Mesa gravimétrica</option><option value="none">Sin equipo gravimétrico</option></select></div>
+   <div class="visual" id="gravityVisual"></div>
+   <div class="grid three" style="margin-top:10px"><div><div class="kpi" id="gravityFeed">—</div><div class="kpi-label">Alimentación t/h</div></div><div><div class="kpi" id="gravityConc">—</div><div class="kpi-label">Concentrado t/h</div></div><div><div class="kpi" id="gravityRecovery">—</div><div class="kpi-label">Captura Au %</div></div></div>
+   <div class="callout" id="gravityAdvice"></div>
+  </div>
+  <div class="card"><h2>Circuito conceptual CIL</h2>
+   <div class="grid two">
+    <div class="field"><label>Número de tanques</label><input id="tankCount" type="number" min="2" max="8" value="5"></div>
+    <div class="field"><label>Volumen útil por tanque (m³)</label><input id="tankVolume" type="number" min="10" max="2000" value="250"></div>
+    <div class="field"><label>Porcentaje de sólidos (índice %)</label><input id="solids" type="range" min="20" max="60" value="40"><small id="solidsVal">40%</small></div>
+    <div class="field"><label>Tiempo de residencia objetivo (h)</label><input id="residenceTarget" type="range" min="2" max="36" value="18"><small id="residenceTargetVal">18 h</small></div>
+   </div>
+   <div class="field"><label>Índice de condiciones químicas (abstracto y no operativo)</label><input id="chemIndex" type="range" min="0" max="100" value="75"><small id="chemIndexVal">75/100 · índice educativo</small></div>
+   <div class="field"><label>Índice de disponibilidad de carbón activado</label><input id="carbonIndex" type="range" min="0" max="100" value="80"><small id="carbonIndexVal">80/100</small></div>
+   <div class="field"><label>Índice de agitación</label><input id="agitation" type="range" min="0" max="100" value="70"><small id="agitationVal">70/100</small></div>
+   <div class="callout warning">Los índices químicos son abstractos: no corresponden a pH, temperatura, oxígeno ni concentraciones reales. No deben usarse para operar una planta ni preparar reactivos.</div>
+  </div>
+ </div>
+ <div class="grid two" style="margin-top:14px">
+  <div class="card"><h2>Animación del fenómeno CIL</h2><div class="visual" id="cilVisual"></div><div class="legend"><span><i class="dot" style="background:#bd8a4b"></i>Partículas minerales</span><span><i class="dot" style="background:#e8c05d"></i>Oro representado</span><span><i class="dot" style="background:#55b9d5"></i>Solución</span><span><i class="dot" style="background:#292929;border:1px solid #bbb"></i>Carbón</span></div><p class="note" id="cilExplanation"></p></div>
+  <div class="card"><h2>Cálculos conectados</h2>
+   <div class="grid two">
+    <div><div class="kpi" id="totalTankVolume">—</div><div class="kpi-label">Volumen útil total m³</div></div>
+    <div><div class="kpi" id="actualResidence">—</div><div class="kpi-label">Residencia calculada h</div></div>
+    <div><div class="kpi" id="cilRecovery">—</div><div class="kpi-label">Extracción estimada %</div></div>
+    <div><div class="kpi" id="cilGold">—</div><div class="kpi-label">Oro disuelto g/h</div></div>
+   </div>
+   <div id="cilBalance" style="margin-top:12px"></div>
+   <div class="note">Modelo cinético de primer orden simplificado y factores de eficiencia adimensionales. No es un modelo metalúrgico validado.</div>
+  </div>
+ </div>
+ <div class="actions"><button class="primary" onclick="completeChapter(3)">Validar extracción y desbloquear capítulo 4</button></div>
+</section>
+
+<section class="page" id="chapter4">
+ <div class="between"><div><h1>04 · Recuperación de oro y tratamiento de residuos</h1><p class="sub">Cierra el balance del oro y revisa las corrientes residuales del circuito.</p></div><span class="tag">BALANCE Y AMBIENTE</span></div>
+ <div class="grid two">
+  <div class="card"><h2>Tren conceptual de recuperación</h2>
+   <div class="visual" id="recoveryDiagram"></div>
+   <div class="field" style="margin-top:12px"><label>Índice de eficiencia de separación del carbón cargado</label><input id="carbonSeparation" type="range" min="0" max="100" value="94"><small id="carbonSeparationVal">94/100</small></div>
+   <div class="field"><label>Índice conceptual de recuperación final</label><input id="finalRecovery" type="range" min="0" max="100" value="92"><small id="finalRecoveryVal">92/100</small></div>
+   <div class="field"><label>Índice de regeneración/recirculación de carbón</label><input id="carbonRecycle" type="range" min="0" max="100" value="85"><small id="carbonRecycleVal">85/100</small></div>
+  </div>
+  <div class="card"><h2>Balance de oro del proyecto</h2><div id="goldBalance"></div><div class="callout" id="balanceCheck"></div></div>
+ </div>
+ <div class="grid two" style="margin-top:14px">
+  <div class="card"><h2>Gestión ambiental</h2>
+   <div class="field"><label>Tratamiento de soluciones residuales</label><select id="solutionTreatment"><option value="100">Tratamiento completo verificado (modelo)</option><option value="75">Tratamiento parcial</option><option value="40">Tratamiento insuficiente</option></select></div>
+   <div class="field"><label>Gestión de relaves</label><select id="tailings"><option value="100">Sistema de contención y monitoreo</option><option value="70">Contención básica</option><option value="25">Gestión deficiente</option></select></div>
+   <div class="field"><label>Recirculación de agua</label><input id="waterRecycle" type="range" min="0" max="100" value="75"><small id="waterRecycleVal">75%</small></div>
+   <div class="field"><label>Monitoreo ambiental</label><select id="environmentMonitoring"><option value="100">Monitoreo continuo</option><option value="70">Monitoreo periódico</option><option value="20">Monitoreo insuficiente</option></select></div>
+   <div class="callout warning">La detoxificación y gestión de residuos se representan como criterios de desempeño. No se incluyen procedimientos químicos ni instrucciones operativas peligrosas.</div>
+  </div>
+  <div class="card"><h2>Indicadores ambientales</h2><div id="environmentIndicators"></div><div class="kpi" id="environmentScore">—</div><div class="kpi-label">Índice ambiental del diseño</div><p class="note">Una puntuación baja indica que el diseño conceptual necesita controles adicionales y no debe considerarse listo para operar.</p></div>
+ </div>
+ <div class="actions"><button class="primary" onclick="completeChapter(4)">Validar balance y desbloquear capítulo 5</button></div>
+</section>
+
+<section class="page" id="chapter5">
+ <div class="between"><div><h1>05 · Instrumentación, control y optimización</h1><p class="sub">Instrumenta el proceso, introduce perturbaciones y diagnostica el comportamiento de la planta.</p></div><span class="tag">SCADA EDUCATIVO</span></div>
+ <div class="grid two">
+  <div class="card"><h2>Instrumentación instalada</h2>
+   <div class="grid two" id="instrumentChoices"></div>
+   <div class="callout">Los instrumentos habilitados permiten observar variables en el panel SCADA. El nivel de cobertura afecta la capacidad de detectar fallas.</div>
+  </div>
+  <div class="card"><h2>Panel de operación SCADA</h2>
+   <div class="grid two">
+    <div class="card soft"><div class="kpi-label">Caudal de alimentación</div><div class="kpi" id="scadaFlow">—</div><div class="smallmuted">t/h</div></div>
+    <div class="card soft"><div class="kpi-label">Nivel conceptual de tanque</div><div class="kpi" id="scadaLevel">—</div><div class="smallmuted">%</div></div>
+    <div class="card soft"><div class="kpi-label">Temperatura de proceso</div><div class="kpi" id="scadaTemp">—</div><div class="smallmuted">índice simulado</div></div>
+    <div class="card soft"><div class="kpi-label">Estado de bomba</div><div class="kpi" id="scadaPump">—</div></div>
+   </div>
+   <div id="scadaAlarm" class="callout"></div>
+  </div>
+ </div>
+ <div class="grid two" style="margin-top:14px">
+  <div class="card"><h2>Simular perturbación</h2>
+   <div class="field"><label>Escenario</label><select id="disturbance"><option value="none">Sin perturbación</option><option value="hardness">Aumento de dureza del mineral</option><option value="flow">Disminución del caudal</option><option value="pipe">Obstrucción de tubería</option><option value="pump">Falla de bomba</option><option value="grade">Disminución de ley de oro</option><option value="adsorption">Disminución de eficiencia de adsorción</option><option value="level">Variación del nivel de tanque</option></select></div>
+   <button class="secondary" onclick="applyDisturbance()">Aplicar escenario</button>
+   <div id="disturbanceResult" class="callout">Selecciona un escenario para analizar el impacto.</div>
+  </div>
+  <div class="card"><h2>Diagnóstico y acción correctiva</h2>
+   <div class="field"><label>Respuesta propuesta por el estudiante</label><select id="operatorAction"><option value="none">Seleccionar respuesta</option><option value="inspect">Inspeccionar y confirmar la variable</option><option value="reduce">Reducir carga de alimentación</option><option value="backup">Activar equipo de respaldo</option><option value="maintenance">Programar mantenimiento</option><option value="adjust">Reajustar parámetros de control</option><option value="monitor">Aumentar monitoreo y contención</option></select></div>
+   <button class="primary" onclick="diagnose()">Evaluar diagnóstico</button>
+   <div id="diagnosisResult" class="callout">La solución se evaluará según el tipo de perturbación.</div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px"><h2>Optimización del diseño</h2><div id="optimization"></div><div class="actions"><button class="primary" onclick="completeChapter(5)">Cerrar diseño y generar informe técnico</button></div></div>
+</section>
+
+<section class="page" id="report">
+ <div class="between"><div><h1>Informe técnico del diseño</h1><p class="sub">Resumen de decisiones, balances e indicadores del proyecto.</p></div><button class="primary" onclick="downloadReport()">Descargar informe .txt</button></div>
+ <div class="card" id="reportContent"></div>
+</section>
+</main>
+</div>
+<footer>Simulador educativo conceptual · Los modelos y resultados no sustituyen ingeniería, pruebas metalúrgicas, evaluación ambiental ni validación industrial.</footer>
+
+<script>
+/* ESTADO GLOBAL ÚNICO DEL PROYECTO */
+const project = {
+ name:"Proyecto Aurora", budget:5000000, sample:{name:"Muestra aurífera A-01",grade:4.2,hardness:6,feedSize:250,moisture:3,density:2.8,liberation:65,capacity:1200,mineralogy:"free",occurrence:"free",route:"gravity-cil"},
+ comminution:{crusher:"jaw",crusherFeed:50,crusherProduct:25,stages:2,mill:"ball",millFeed:25,millProduct:.15,millRate:50,grindCondition:70,classification:"closed",returnFraction:35,transport:"belt",transportCapacity:70,availability:90},
+ extraction:{gravityEnabled:"yes",gravityEquipment:"centrifugal",tankCount:5,tankVolume:250,solids:40,residenceTarget:18,chemIndex:75,carbonIndex:80,agitation:70},
+ recovery:{carbonSeparation:94,finalRecovery:92,carbonRecycle:85,solutionTreatment:100,tailings:100,waterRecycle:75,environmentMonitoring:100},
+ control:{instruments:{flow:true,pressure:true,level:true,temp:true,ph:true,oxygen:false,pid:true,valve:true,alarm:true},disturbance:"none",action:"none",diagnosis:0},
+ unlocked:1, completed:{}, disturbanceFactor:{flow:1,grade:1,hardness:0,pump:1,adsorption:1,level:1,pipe:1}
+};
+
+const crusherData={
+ jaw:{name:"Mandíbulas",capacity:180,maxFeed:500,product:25,energy:1.1,cost:180000,hardness:10,desc:"Adecuada como trituración primaria de roca competente y alimentación gruesa."},
+ gyratory:{name:"Giratoria",capacity:500,maxFeed:1000,product:30,energy:1.0,cost:520000,hardness:10,desc:"Alta capacidad para plantas de gran escala y alimentación primaria."},
+ cone:{name:"Cono",capacity:250,maxFeed:250,product:12,energy:.9,cost:260000,hardness:9,desc:"Adecuada para reducción secundaria o terciaria de roca competente."},
+ impact:{name:"Impacto",capacity:160,maxFeed:300,product:15,energy:1.4,cost:210000,hardness:5,desc:"Más apropiada para materiales menos abrasivos; puede desgastarse en roca muy dura."}
+};
+const millData={
+ ball:{name:"Molino de bolas",capacity:120,energy:14,cost:650000,hardness:10,desc:"Molienda fina y flexible; consumo energético sensible a dureza y tamaño objetivo."},
+ sag:{name:"Molino SAG",capacity:350,energy:9,cost:1400000,hardness:10,desc:"Integra parte de la reducción y molienda primaria en instalaciones de mayor escala."},
+ rod:{name:"Molino de barras",capacity:90,energy:8,cost:420000,hardness:7,desc:"Molienda relativamente gruesa; puede ser menos adecuado para objetivos muy finos."}
+};
+const $=id=>document.getElementById(id);
+const n=(id)=>Number($(id).value);
+const fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):"—";
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const mineralNames={free:"Oro libre / no refractario",sulfide:"Oro asociado a sulfuros",refractory:"Mineral refractario complejo"};
+let currentPage="dashboard";
+
+function setText(id,value){if($(id))$(id).textContent=value}
+function showPage(id){
+ const chapter=Number((id.match(/chapter(\d)/)||[])[1]||0);
+ if(chapter && chapter>project.unlocked){alert("Completa primero el capítulo anterior.");return}
+ if(id==="report"&&project.unlocked<6){alert("Completa los cinco capítulos para generar el informe.");return}
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll("#navigation button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ currentPage=id; renderAll();
+}
+$("navigation").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b&&!b.disabled)showPage(b.dataset.page)});
+function saveProject(){project.name=$("projectName").value.trim()||"Proyecto sin nombre";project.budget=Number($("budget").value)||0;setText("sideProject",project.name);renderDashboard();alert("Datos generales guardados.");}
+
+/* CAPÍTULO 1: CARACTERIZACIÓN */
+function readChapter1(){
+ const s=project.sample;
+ s.name=$("sampleName").value;s.grade=n("grade");s.hardness=n("hardness");s.feedSize=n("feedSize");s.moisture=n("moisture");s.density=n("density");s.liberation=n("liberation");s.capacity=n("capacity");s.mineralogy=$("mineralogy").value;s.occurrence=$("goldOccurrence").value;s.route=$("route").value;
+}
+function bindRange(id,out,suffix="",digits=0){
+ $(id).addEventListener("input",()=>{readChapter1();setText(out,fmt(n(id),digits)+suffix);renderSample();renderDashboard();});
+}
+["grade","hardness","feedSize","moisture","density","liberation","capacity"].forEach(id=>$(id).addEventListener("input",()=>{readChapter1();renderSample();renderDashboard();}));
+["mineralogy","goldOccurrence","route"].forEach(id=>$(id).addEventListener("change",()=>{readChapter1();renderSample();renderDashboard();}));
+function renderSample(){
+ const s=project.sample;
+ ["grade","hardness","feedSize","moisture","density","liberation","capacity"].forEach(id=>setText(id+"Val",fmt(s[id],id==="grade"||id==="density"||id==="hardness"||id==="moisture"?1:0)+(id==="grade"?" g/t":id==="feedSize"?" mm":id==="capacity"?" t/día":id==="density"?" t/m³":"%")));
+ setText("sampleGold",fmt(s.grade,1));setText("sampleHard",s.hardness<4?"Blanda":s.hardness<7?"Media":"Dura");setText("sampleLiberation",s.liberation+"%");
+ const particle=Math.max(2,Math.round(s.feedSize/22));
+ const goldCount=Math.max(2,Math.round(s.grade*1.2));
+ let stones="";
+ for(let i=0;i<18;i++){const x=35+(i%6)*48,y=55+Math.floor(i/6)*48,r=clamp(particle+(i%3)*2,3,22);stones+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${i%4===0?"#9a754b":"#64727a"}" stroke="#b8c4c9" stroke-width="1"/>`;}
+ let gold="";for(let i=0;i<goldCount;i++){gold+=`<circle cx="${45+(i*37)%260}" cy="${65+(i*29)%140}" r="3.5" fill="#f4c84f"/>`;}
+ $("sampleVisual").innerHTML=`<svg viewBox="0 0 330 220" role="img" aria-label="Muestra mineralógica ilustrada"><rect width="330" height="220" rx="10" fill="#10232e"/><text x="165" y="22" fill="#e7bd65" text-anchor="middle" font-size="11">${mineralNames[s.mineralogy]}</text>${stones}${gold}<text x="165" y="205" fill="#9bb0bc" text-anchor="middle" font-size="10">Partículas esquemáticas · Au resaltado</text></svg>`;
+ let advice=s.mineralogy==="free"?"El oro libre y una liberación alta pueden justificar evaluar una etapa gravimétrica.":"El oro asociado o refractario puede limitar la recuperación gravimétrica; el diseño requiere caracterización metalúrgica adicional.";
+ if(s.hardness>=8)advice+=" La dureza elevada incrementará la demanda energética estimada de conminución.";
+ if(s.moisture>10)advice+=" La humedad alta puede afectar el manejo y transporte del mineral.";
+ setText("mineralAdvice",advice);
+ const routeScore=(s.mineralogy==="free"&&s.route==="gravity-cil")||(s.mineralogy!=="free"&&s.route!=="gravity-cil");
+ setText("routeFeedback",routeScore?"La ruta seleccionada es razonablemente compatible con el escenario conceptual. La compatibilidad final depende de pruebas metalúrgicas.":"Revisa la ruta: la selección podría no aprovechar las características mineralógicas. Compara la opción directa o una ruta alternativa.");
+}
+function validate1(){
+ readChapter1();const s=project.sample;
+ if(!s.name||s.grade<=0||s.capacity<=0){alert("Completa el nombre, ley y capacidad con valores válidos.");return false}
+ project.unlocked=Math.max(project.unlocked,2);project.completed[1]=true;unlockNav();return true;
+}
+
+/* CAPÍTULO 2: CONMINUCIÓN */
+function readChapter2(){
+ const c=project.comminution;
+ ["crusherFeed","crusherProduct","crusherStages","millFeed","millProduct","millRate","grindCondition","returnFraction","transportCapacity","availability"].forEach(id=>c[id]=n(id));
+ ["classification","transport"].forEach(id=>c[id]=$(id).value);
+}
+function chooseEquipment(type,id){project.comminution[type]=id;renderEquipment();renderComminution();}
+function renderEquipment(){
+ const c=project.comminution;
+ $("crusherChoices").innerHTML=Object.entries(crusherData).map(([id,e])=>`<div class="equipment ${c.crusher===id?"selected":""}" onclick="chooseEquipment('crusher','${id}')"><div class="tag">TRITURADORA</div><strong>${e.name}</strong><small>Cap. ${e.capacity} t/h · producto ref. ${e.product} mm</small><br><small>Consumo índice ${e.energy} · inversión $${e.cost.toLocaleString("en-US")}</small></div>`).join("");
+ $("millChoices").innerHTML=Object.entries(millData).map(([id,e])=>`<div class="equipment ${c.mill===id?"selected":""}" onclick="chooseEquipment('mill','${id}')"><div class="tag">MOLINO</div><strong>${e.name}</strong><small>Cap. ${e.capacity} t/h</small><br><small>Índice energético ${e.energy}</small></div>`).join("");
+ const cr=crusherData[c.crusher],mi=millData[c.mill],s=project.sample;
+ setText("crusherAdvice",`${cr.desc} Compatibilidad con dureza ${s.hardness}/10: ${s.hardness<=cr.hardness?"dentro del rango conceptual":"selección exigida; revisar desgaste/capacidad"}.`);
+ setText("millAdvice",`${mi.desc} Dureza del mineral: ${s.hardness}/10. Energía estimada aumenta con dureza y reducción requerida.`);
+}
+function calcComminution(){
+ const c=project.comminution,s=project.sample;
+ const reduction=s.feedSize/Math.max(.1,c.crusherProduct);
+ const fresh=c.millRate*project.disturbanceFactor.flow*project.disturbanceFactor.pipe*project.disturbanceFactor.pump;
+ const ret=c.classification==="open"?0:c.returnFraction/100;
+ const internal=fresh/(1-ret);
+ const circulating=fresh>0?(internal-fresh)/fresh*100:0;
+ const energy=(crusherData[c.crusher].energy*1.4+millData[c.mill].energy*(s.hardness/5)*Math.log(Math.max(1,c.millFeed/c.millProduct))*.22)*(fresh/50);
+ const capacityOK=fresh<=Math.min(crusherData[c.crusher].capacity,millData[c.mill].capacity,c.transportCapacity*c.availability/100);
+ return {reduction,fresh,ret,internal,circulating,energy,capacityOK,product:c.millProduct};
+}
+function renderComminution(){
+ readChapter2();const c=project.comminution,s=project.sample,r=calcComminution();
+ setText("reductionRatio",fmt(r.reduction,1)+" : 1");setText("returnVal",c.returnFraction+"%");setText("freshFeed",fmt(r.fresh,1));setText("circulatingLoad",fmt(r.circulating,0)+"%");setText("totalFlow",fmt(r.internal,1));
+ setText("grindConditionVal",c.grindCondition+"/100");setText("availabilityVal",c.availability+"%");
+ const cr=crusherData[c.crusher],mi=millData[c.mill];
+ setText("transportAdvice",r.capacityOK?"Capacidad nominal y disponibilidad compatibles con el caudal modelado.":"Cuello de botella: al menos un equipo no alcanza el caudal efectivo. Reduce alimentación o selecciona mayor capacidad.");
+ $("transportAdvice").className="callout "+(r.capacityOK?"":"warning");
+ const ret=r.ret>0?`<path d="M510 145 V245 H330 V200" stroke="#e5b34c" stroke-width="3" fill="none" class="flowline"/><text x="420" y="263" fill="#e5b34c" font-size="11" text-anchor="middle">Retorno ${fmt(r.internal-r.fresh,1)} t/h</text>`:"";
+ $("comminutionDiagram").innerHTML=`<svg viewBox="0 0 620 300"><rect width="620" height="300" rx="10" fill="#0d1b24"/>
+ <g font-size="11" text-anchor="middle"><rect x="15" y="105" width="105" height="65" rx="8" fill="#334d5b" stroke="#7894a2"/><text x="67" y="130" fill="#fff">MINERAL</text><text x="67" y="148" fill="#b8cbd4">${fmt(r.fresh,1)} t/h</text>
+ <path d="M120 138 H160" stroke="#e5b34c" stroke-width="3"/><path d="M152 131 L162 138 L152 145" fill="none" stroke="#e5b34c" stroke-width="2"/>
+ <rect x="165" y="95" width="115" height="85" rx="8" fill="#405d6c" stroke="#a3bbc6"/><path d="M190 115 L250 160 M250 115 L190 160" stroke="#e5b34c" stroke-width="5"/><text x="222" y="85" fill="#e8f0f4">${cr.name}</text>
+ <path d="M280 138 H320" stroke="#e5b34c" stroke-width="3"/><rect x="325" y="95" width="115" height="85" rx="35" fill="#344e5c" stroke="#a3bbc6"/><circle cx="382" cy="138" r="28" fill="none" stroke="#e5b34c" stroke-width="4" class="rotor"/><text x="382" y="85" fill="#e8f0f4">${mi.name}</text>
+ <path d="M440 138 H480" stroke="#55b9d5" stroke-width="3"/><rect x="485" y="105" width="120" height="65" rx="8" fill="#254b5b" stroke="#55b9d5"/><text x="545" y="130" fill="#fff">CLASIFICACIÓN</text><text x="545" y="148" fill="#c1e7f0">${fmt(c.millProduct,2)} mm</text>
+ <text x="310" y="25" fill="#e5b34c" font-size="14">DIAGRAMA DE CONMINUCIÓN</text><text x="220" y="205" fill="#9bb0bc">Energía estimada: ${fmt(r.energy,1)} índice kWh/t</text><text x="220" y="222" fill="#9bb0bc">Reducción primaria: ${fmt(r.reduction,1)}:1</text>${ret}</g></svg>`;
+ renderDashboard();
+}
+function validate2(){
+ readChapter2();const c=project.comminution,r=calcComminution();
+ if(c.crusherProduct<=0||c.millProduct<=0||c.millRate<=0){alert("Los tamaños y el caudal deben ser positivos.");return false}
+ if(!r.capacityOK){alert("Existe un cuello de botella. Ajusta la capacidad, alimentación o disponibilidad antes de validar.");return false}
+ project.unlocked=Math.max(project.unlocked,3);project.completed[2]=true;unlockNav();return true;
+}
+
+/* CAPÍTULO 3: GRAVEDAD + CIL */
+function readChapter3(){const x=project.extraction;["tankCount","tankVolume","solids","residenceTarget","chemIndex","carbonIndex","agitation"].forEach(id=>x[id]=n(id));x.gravityEnabled=$("gravityEnabled").value;x.gravityEquipment=$("gravityEquipment").value;}
+function calcExtraction(){
+ const s=project.sample,c=project.comminution,x=project.extraction,cm=calcComminution();
+ const flow=cm.fresh;const slurryDensity=1.35;
+ const volumetricFlow=flow/(slurryDensity*Math.max(.2,x.solids/40));
+ const totalVolume=x.tankCount*x.tankVolume;
+ const residence=totalVolume/Math.max(.01,volumetricFlow);
+ const sizeFactor=clamp(100-Math.max(0,c.millProduct-.075)*180,25,100)/100;
+ const liberation=s.liberation/100;
+ const mineralFactor=s.mineralogy==="free"?1:s.mineralogy==="sulfide"?.72:.48;
+ const timeFactor=1-Math.exp(-.075*residence);
+ const chemFactor=.35+.65*x.chemIndex/100;
+ const carbonFactor=.45+.55*x.carbonIndex/100;
+ const agitationFactor=.55+.45*x.agitation/100;
+ const recovery=clamp(100*sizeFactor*liberation*mineralFactor*timeFactor*chemFactor*carbonFactor*agitationFactor,0,96);
+ const feedGold=flow*1000*s.grade/24;
+ const dissolved=feedGold*recovery/100;
+ const energy=flow*(.8+2*x.agitation/100);
+ const reagentIndex=flow*(.2+.8*x.chemIndex/100);
+ const gravityOn=x.gravityEnabled==="yes";
+ const gravityCapture=gravityOn&&s.mineralogy==="free"?clamp(s.liberation*.55,0,55):gravityOn?clamp(s.liberation*.2,0,20):0;
+ const gravityConc=gravityOn?flow*.035:0;
+ return {flow,volumetricFlow,totalVolume,residence,sizeFactor,liberation,mineralFactor,timeFactor,recovery,feedGold,dissolved,energy,reagentIndex,gravityOn,gravityCapture,gravityConc,slurryDensity};
+}
+function renderCIL(){
+ readChapter3();const r=calcExtraction(),x=project.extraction;
+ ["solids","residenceTarget","chemIndex","carbonIndex","agitation"].forEach(id=>setText(id+"Val",n(id)+(id==="residenceTarget"?" h":id==="solids"?"%":"/100")));
+ setText("totalTankVolume",fmt(r.totalVolume,0));setText("actualResidence",fmt(r.residence,1));setText("cilRecovery",fmt(r.recovery,1)+"%");setText("cilGold",fmt(r.dissolved,1));
+ setText("gravityFeed",fmt(r.flow,1));setText("gravityConc",fmt(r.gravityConc,2));setText("gravityRecovery",fmt(r.gravityCapture,0)+"%");
+ setText("gravityAdvice",r.gravityOn?(project.sample.mineralogy==="free"?"El escenario de oro libre permite evaluar una etapa gravimétrica. La captura es una hipótesis conceptual dependiente de la liberación.":"El escenario asociado/refractario limita el beneficio gravimétrico; compara la ruta directa y valida con pruebas."):"No se incorpora concentración gravimétrica; toda la alimentación continúa hacia el circuito conceptual CIL.");
+ const water=100-r.recovery;
+ $("cilBalance").innerHTML=`<div class="metricline"><span>Oro alimentado</span><div class="resultbar"><span style="width:100%;background:#bd8a4b"></span></div><b>${fmt(r.feedGold,1)} g/h</b></div><div class="metricline"><span>Oro disuelto</span><div class="resultbar"><span style="width:${r.recovery}%;background:#63d39b"></span></div><b>${fmt(r.dissolved,1)}</b></div><div class="metricline"><span>No extraído</span><div class="resultbar"><span style="width:${water}%;background:#e47d69"></span></div><b>${fmt(r.feedGold-r.dissolved,1)}</b></div><p class="note">Energía de agitación: ${fmt(r.energy,1)} índice kWh/h · Demanda relativa de reactivo: ${fmt(r.reagentIndex,1)} unidades índice/h.</p>`;
+ const tankLevel=clamp(r.residence/Math.max(1,x.residenceTarget)*65,10,95);
+ let tanks="";for(let i=0;i<x.tankCount;i++){tanks+=`<g transform="translate(${20+i*105},65)"><rect x="0" y="0" width="82" height="125" rx="13" fill="#253e4a" stroke="#9ab1bd" stroke-width="2"/><clipPath id="clip${i}"><rect x="2" y="2" width="78" height="121" rx="10"/></clipPath><g clip-path="url(#clip${i})"><rect x="2" y="${125-tankLevel*1.2}" width="78" height="${tankLevel*1.2}" fill="#2685a0" opacity=".8"/><g class="rotor"><path d="M41 25 V105 M20 70 H62" stroke="#d5dfe4" stroke-width="4"/></g><circle cx="${18+(i*13)%50}" cy="${90-(i*11)%35}" r="5" fill="#c08a4a"/><circle cx="${30+(i*9)%40}" cy="${70+(i*7)%30}" r="4" fill="#252525" stroke="#bbb"/></g><text x="41" y="145" text-anchor="middle" fill="#e5b34c" font-size="10">T-${i+1}</text></g>`;}
+ $("cilVisual").innerHTML=`<svg viewBox="0 0 560 225"><rect width="560" height="225" rx="10" fill="#0d1b24"/><text x="280" y="25" text-anchor="middle" fill="#e5b34c" font-size="13">CIRCUITO DE TANQUES AGITADOS · CIL</text><path d="M5 105 H18 M${20+x.tankCount*105-5} 105 H550" stroke="#55b9d5" stroke-width="4" class="flowline"/><text x="8" y="91" fill="#a8dce9" font-size="9">Pulpa</text>${tanks}<text x="280" y="213" text-anchor="middle" fill="#9bb0bc" font-size="10">Residencia estimada ${fmt(r.residence,1)} h · Extracción ${fmt(r.recovery,1)}%</text></svg>`;
+ setText("cilExplanation",`Con ${x.tankCount} tanques y ${fmt(r.totalVolume,0)} m³ útiles, el tiempo de residencia calculado es ${fmt(r.residence,1)} h. Al cambiar el caudal o volumen, cambia la residencia; la extracción responde a residencia, tamaño, liberación y factores de escenario.`);
+ renderDashboard();
+}
+function validate3(){readChapter3();const r=calcExtraction();if(project.extraction.tankCount<2||project.extraction.tankVolume<=0){alert("El circuito necesita al menos dos tanques y volumen positivo.");return false}if(r.residence<1){alert("El tiempo de residencia calculado es demasiado bajo para continuar con este caso educativo. Revisa caudal o volumen.");return false}project.unlocked=Math.max(project.unlocked,4);project.completed[3]=true;unlockNav();return true;}
+
+/* CAPÍTULO 4: BALANCES Y AMBIENTE */
+function readChapter4(){const x=project.recovery;["carbonSeparation","finalRecovery","carbonRecycle","waterRecycle"].forEach(id=>x[id]=n(id));["solutionTreatment","tailings","environmentMonitoring"].forEach(id=>x[id]=Number($(id).value));}
+function calcGoldBalance(){
+ readChapter4();const s=project.sample,e=calcExtraction(),r=project.recovery;
+ const feed=e.feedGold;
+ const gravity=e.gravityCapture/100;
+ const gravityGold=feed*gravity;
+ const afterGravity=feed-gravityGold;
+ const cilRecovered=afterGravity*e.recovery/100;
+ const dissolved=cilRecovered;
+ const carbonCaptured=dissolved*r.carbonSeparation/100;
+ const finalGold=carbonCaptured*r.finalRecovery/100;
+ const residue=feed-finalGold;
+ const sum=finalGold+residue;
+ const closure=sum>0?100*Math.abs(feed-sum)/feed:0;
+ const env=(r.solutionTreatment+r.tailings+r.waterRecycle+r.environmentMonitoring)/4;
+ return {feed,gravityGold,afterGravity,dissolved,carbonCaptured,finalGold,residue,closure,env,waterSaved:r.waterRecycle};
+}
+function renderRecovery(){
+ const b=calcGoldBalance();
+ ["carbonSeparation","finalRecovery","carbonRecycle","waterRecycle"].forEach(id=>setText(id+"Val",n(id)+"/100"));
+ const parts=[["Oro en alimentación",b.feed],["Capturado en gravimetría",b.gravityGold],["Oro disuelto en CIL",b.dissolved],["Oro adsorbido en carbón",b.carbonCaptured],["Producto final estimado",b.finalGold],["Oro en corrientes residuales",b.residue]];
+ $("goldBalance").innerHTML=parts.map(p=>`<div class="metricline"><span>${p[0]}</span><div class="resultbar"><span style="width:${clamp(p[1]/Math.max(.01,b.feed)*100)}%;background:${p[0].includes("residuales")?"#e47d69":"#63d39b"}"></span></div><b>${fmt(p[1],2)} g/h</b></div>`).join("");
+ $("balanceCheck").textContent=`Cierre de balance: ${fmt(b.closure,4)}% de error numérico. El balance se conserva en el modelo; el oro no recuperado queda contabilizado en corrientes residuales.`;
+ $("recoveryDiagram").innerHTML=`<svg viewBox="0 0 560 245"><rect width="560" height="245" rx="10" fill="#0d1b24"/><g font-size="10" text-anchor="middle"><rect x="10" y="80" width="95" height="55" rx="7" fill="#354f5d" stroke="#91a8b4"/><text x="57" y="102" fill="#fff">Carbón</text><text x="57" y="117" fill="#c2d1d8">cargado</text><path d="M105 108 H135" stroke="#e5b34c" stroke-width="3"/><rect x="140" y="80" width="95" height="55" rx="7" fill="#344c59" stroke="#91a8b4"/><text x="187" y="102" fill="#fff">Elución</text><text x="187" y="117" fill="#c2d1d8">conceptual</text><path d="M235 108 H265" stroke="#e5b34c" stroke-width="3"/><rect x="270" y="80" width="105" height="55" rx="7" fill="#344c59" stroke="#91a8b4"/><text x="322" y="102" fill="#fff">Electro-</text><text x="322" y="117" fill="#fff">recuperación</text><path d="M375 108 H405" stroke="#63d39b" stroke-width="3"/><rect x="410" y="80" width="135" height="55" rx="7" fill="#24533f" stroke="#63d39b"/><text x="477" y="102" fill="#fff">Producto Au</text><text x="477" y="118" fill="#b9f0d3">${fmt(b.finalGold,1)} g/h</text><path d="M187 135 V185 H57 V140" stroke="#55b9d5" stroke-width="2" fill="none" stroke-dasharray="5 4"/><text x="120" y="205" fill="#9bb0bc">Carbón regenerado / retorno conceptual</text><text x="280" y="35" fill="#e5b34c" font-size="13">SEPARACIÓN Y RECUPERACIÓN FINAL</text></g></svg>`;
+ $("environmentIndicators").innerHTML=[["Tratamiento de soluciones",project.recovery.solutionTreatment],["Gestión de relaves",project.recovery.tailings],["Recirculación de agua",project.recovery.waterRecycle],["Monitoreo",project.recovery.environmentMonitoring]].map(a=>`<div class="metricline"><span>${a[0]}</span><div class="resultbar"><span style="width:${a[1]}%;background:${a[1]<50?"#e47d69":"#63d39b"}"></span></div><b>${a[1]}%</b></div>`).join("");
+ setText("environmentScore",fmt(b.env,0)+"/100");
+ renderDashboard();
+}
+function validate4(){const b=calcGoldBalance();if(b.closure>.01){alert("El balance de oro no cierra. Revisa los cálculos.");return false}if(b.env<50){alert("El índice ambiental es insuficiente. Mejora tratamiento, relaves, agua o monitoreo.");return false}project.unlocked=Math.max(project.unlocked,5);project.completed[4]=true;unlockNav();return true;}
+
+/* CAPÍTULO 5: CONTROL */
+const instrumentLabels={flow:"Caudalímetro",pressure:"Sensor de presión",level:"Sensor de nivel",temp:"Sensor de temperatura",ph:"Medidor de pH",oxygen:"Sensor de oxígeno disuelto",pid:"Controlador PID",valve:"Válvula de control",alarm:"Alarmas de proceso"};
+function renderInstruments(){
+ $("instrumentChoices").innerHTML=Object.entries(instrumentLabels).map(([id,label])=>`<label class="equipment" style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${project.control.instruments[id]?"checked":""} onchange="project.control.instruments.${id}=this.checked;renderControl()"><span>${label}</span></label>`).join("");
+}
+function applyDisturbance(){
+ const type=$("disturbance").value;project.control.disturbance=type;
+ project.disturbanceFactor={flow:1,grade:1,hardness:0,pump:1,adsorption:1,level:1,pipe:1};
+ let msg="";
+ if(type==="hardness"){project.disturbanceFactor.hardness=2;msg="La dureza aumentó. El índice energético de conminución crece; se reduce el margen de capacidad y aumenta el costo estimado."}
+ if(type==="flow"){project.disturbanceFactor.flow=.75;msg="El caudal cayó un 25% en el escenario. Disminuye la producción horaria y aumenta el tiempo de residencia si el volumen permanece constante."}
+ if(type==="pipe"){project.disturbanceFactor.pipe=.65;msg="La obstrucción reduce el caudal efectivo y genera una alarma de transporte si hay medición de flujo/presión."}
+ if(type==="pump"){project.disturbanceFactor.pump=.35;msg="La bomba falla parcialmente: se interrumpe parte del transporte de pulpa y cae la alimentación efectiva."}
+ if(type==="grade"){project.disturbanceFactor.grade=.7;msg="La ley baja un 30% en el escenario. La masa procesada se conserva, pero disminuye el oro contenido y la producción."}
+ if(type==="adsorption"){project.disturbanceFactor.adsorption=.65;msg="La eficiencia de adsorción se reduce. Parte del oro disuelto continúa a las corrientes residuales."}
+ if(type==="level"){project.disturbanceFactor.level=.7;msg="El nivel útil de los tanques disminuye; se reduce el volumen efectivo y el tiempo de residencia."}
+ if(type==="none")msg="No hay perturbación activa. Se muestran las condiciones nominales.";
+ setText("disturbanceResult",msg);renderControl();renderDashboard();
+}
+function diagnose(){
+ const action=$("operatorAction").value,type=project.control.disturbance;project.control.action=action;
+ const expected={hardness:["reduce","adjust"],flow:["inspect","adjust"],pipe:["inspect","maintenance"],pump:["backup","maintenance"],grade:["inspect","adjust"],adsorption:["inspect","adjust"],level:["adjust","inspect"],none:["inspect"]};
+ const ok=expected[type]?.includes(action);
+ project.control.diagnosis=ok?100:action==="none"?0:35;
+ setText("diagnosisResult",ok?"Diagnóstico coherente: la acción propuesta responde al tipo de perturbación. Revisa la tendencia de las variables después de aplicarla.":"La respuesta no resuelve directamente la perturbación o falta identificarla. Relaciona la alarma con la variable medida y el equipo afectado.");
+ $("diagnosisResult").className="callout "+(ok?"":"warning");
+ renderControl();
+}
+function renderControl(){
+ const c=calcComminution(),e=calcExtraction(),b=calcGoldBalance(),d=project.disturbanceFactor;
+ const instruments=project.control.instruments;
+ const coverage=Object.values(instruments).filter(Boolean).length/Object.keys(instruments).length*100;
+ const level=clamp(75*d.level,0,100),temp=project.extraction.chemIndex;
+ setText("scadaFlow",fmt(c.fresh,1));setText("scadaLevel",fmt(level,0));setText("scadaTemp",fmt(temp,0));setText("scadaPump",d.pump<1?"FALLA PARCIAL":"OPERATIVA");
+ let alarms=[];
+ if(d.pipe<1&&!instruments.pressure&&!instruments.flow)alarms.push("Obstrucción sin detección instrumental suficiente");
+ if(d.pump<1)alarms.push(instruments.flow?"Caudal bajo: posible falla de bomba":"Falla de bomba no detectada por caudalímetro");
+ if(d.level<1)alarms.push(instruments.level?"Nivel de tanque bajo":"Nivel bajo sin sensor de nivel");
+ if(d.hardness>0)alarms.push("Dureza elevada: revisar energía y capacidad");
+ setText("scadaAlarm",alarms.length?alarms.join(" · "):"Sin alarmas críticas visibles en el escenario actual.");
+ $("scadaAlarm").className="callout "+(alarms.length?"alarm":"");
+ const energy=c.energy*(1+d.hardness*.15);
+ const cost=energy*project.sample.capacity*.08+crusherData[project.comminution.crusher].cost/100000+millData[project.comminution.mill].cost/150000;
+ $("optimization").innerHTML=`<div class="grid three"><div><div class="kpi">${fmt(energy,1)}</div><div class="kpi-label">Índice energético ajustado</div></div><div><div class="kpi">$${fmt(cost,0)}</div><div class="kpi-label">Índice de costo relativo</div></div><div><div class="kpi">${fmt(coverage,0)}%</div><div class="kpi-label">Cobertura instrumental</div></div></div><div class="callout">Recuperación estimada del modelo: ${fmt(e.recovery*d.adsorption,1)}%. Producción final aproximada: ${fmt(b.finalGold*d.grade,1)} g/h. La automatización mejora observabilidad; no corrige por sí sola una selección de equipo inadecuada.</div>`;
+ renderDashboard();
+}
+function validate5(){if(project.control.diagnosis<50&&project.control.disturbance!=="none"){alert("Realiza un diagnóstico coherente del escenario de perturbación antes de cerrar.");return false}project.unlocked=6;project.completed[5]=true;unlockNav();showPage("report");return true;}
+
+/* VALIDACIÓN Y NAVEGACIÓN */
+function completeChapter(ch){
+ let ok=false;
+ if(ch===1)ok=validate1();
+ if(ch===2)ok=validate2();
+ if(ch===3)ok=validate3();
+ if(ch===4)ok=validate4();
+ if(ch===5)ok=validate5();
+ if(ok){renderAll();if(ch<5)showPage("chapter"+(ch+1));}
+}
+function unlockNav(){
+ document.querySelectorAll("#navigation button[data-page]").forEach(b=>{
+  const m=b.dataset.page.match(/chapter(\d)/);
+  if(m)b.disabled=Number(m[1])>project.unlocked;
+  if(b.dataset.page==="report")b.disabled=project.unlocked<6;
+ });
+ const count=Object.keys(project.completed).length;
+ setText("sideProgress",Math.round(count/5*100)+"%");
+ $("sideProgressBar").style.width=(count/5*100)+"%";
+}
+
+/* DASHBOARD + REPORT */
+function renderDashboard(){
+ readChapter1();
+ setText("sideProject",project.name);
+ setText("sideGold",fmt(project.sample.grade*project.sample.capacity/24,1));
+ setText("dashCapacity",fmt(project.sample.capacity,0));
+ setText("dashGrade",fmt(project.sample.grade,1));
+ setText("dashMineralogy",mineralNames[project.sample.mineralogy]);
+ const e=calcExtraction(),b=calcGoldBalance();
+ const d=project.disturbanceFactor;
+ setText("dashRecovery",project.unlocked>=3?fmt(e.recovery*d.adsorption,1)+"%":"Pendiente");
+ setText("dashProduction",project.unlocked>=3?fmt(b.finalGold*d.grade*24,1)+" g/d":"Pendiente");
+ $("dashboardFlow").innerHTML=`<svg viewBox="0 0 500 190"><rect width="500" height="190" rx="9" fill="#0d1b24"/><g font-size="10" text-anchor="middle"><rect x="10" y="70" width="85" height="50" rx="7" fill="#354f5d"/><text x="52" y="99" fill="white">Mineral</text><path d="M95 95 H125" stroke="#e5b34c" stroke-width="3"/><rect x="130" y="70" width="85" height="50" rx="7" fill="#354f5d"/><text x="172" y="99" fill="white">Trituración</text><path d="M215 95 H245" stroke="#e5b34c" stroke-width="3"/><rect x="250" y="70" width="85" height="50" rx="7" fill="#354f5d"/><text x="292" y="99" fill="white">Molienda</text><path d="M335 95 H365" stroke="#55b9d5" stroke-width="3"/><rect x="370" y="70" width="115" height="50" rx="7" fill="#254b5b"/><text x="427" y="99" fill="white">Extracción CIL</text><text x="250" y="35" fill="#e5b34c" font-size="13">RUTA GLOBAL DE PROCESO</text><text x="250" y="155" fill="#9bb0bc">Recuperación y residuos → control de planta</text></g></svg>`;
+ $("dashboardChapters").innerHTML=[["Caracterización",1],["Conminución",2],["Concentración y extracción",3],["Recuperación y residuos",4],["Control y optimización",5]].map(a=>`<div class="chapter-item"><span>${project.completed[a[1]]?"✓":"○"}</span><span>${a[0]}<small>${project.completed[a[1]]?"Revisado":"Pendiente"}</small></span></div>`).join("");
+ $("dashboardIndicators").innerHTML=[["Energía relativa",project.unlocked>=2?fmt(calcComminution().energy,1)+" índice":"Pendiente"],["Residencia CIL",project.unlocked>=3?fmt(e.residence,1)+" h":"Pendiente"],["Balance de oro",project.unlocked>=4?fmt(b.closure,3)+"% error":"Pendiente"],["Índice ambiental",project.unlocked>=4?fmt(b.env,0)+"/100":"Pendiente"]].map(a=>`<div class="between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="smallmuted">${a[0]}</span><b>${a[1]}</b></div>`).join("");
+ setText("projectStatus",Object.keys(project.completed).length===5?"DISEÑO COMPLETADO":"PROYECTO EN DISEÑO");
+}
+function buildReport(){
+ const s=project.sample,c=project.comminution,e=calcExtraction(),b=calcGoldBalance(),cm=calcComminution(),r=project.recovery;
+ $("reportContent").innerHTML=`<h2>${project.name}</h2><p class="sub">Informe de ingeniería conceptual · Oro (Au)</p>
+ <div class="grid three"><div class="card soft"><div class="kpi">${fmt(s.capacity,0)} t/d</div><div class="kpi-label">Capacidad</div></div><div class="card soft"><div class="kpi">${fmt(e.recovery,1)}%</div><div class="kpi-label">Extracción estimada</div></div><div class="card soft"><div class="kpi">${fmt(b.finalGold*24,1)} g/d</div><div class="kpi-label">Producto final estimado</div></div></div>
+ <h3 style="margin-top:18px">1. Caracterización del mineral</h3><p>${s.name}; ley ${fmt(s.grade,2)} g/t; dureza ${s.hardness}/10; alimentación ${s.feedSize} mm; humedad ${s.moisture}%; densidad ${s.density} t/m³; liberación ${s.liberation}%; mineralogía: ${mineralNames[s.mineralogy]}; ruta ${s.route}.</p>
+ <h3 style="margin-top:18px">2. Equipos y circuito de conminución</h3><p>Trituradora ${crusherData[c.crusher].name}; molino ${millData[c.mill].name}; reducción primaria ${fmt(cm.reduction,2)}:1; tamaño de molienda ${c.millProduct} mm; caudal ${fmt(cm.fresh,2)} t/h; configuración ${c.classification}; carga circulante aproximada ${fmt(cm.circulating,1)}%; energía relativa ${fmt(cm.energy,2)} índice.</p>
+ <h3 style="margin-top:18px">3. Concentración y extracción</h3><p>Gravimetría: ${e.gravityOn?"incluida":"no incluida"}; tanques CIL ${project.extraction.tankCount}; volumen útil total ${fmt(e.totalVolume,1)} m³; residencia calculada ${fmt(e.residence,2)} h; extracción del modelo ${fmt(e.recovery,2)}%; energía de agitación relativa ${fmt(e.energy,2)}.</p>
+ <h3 style="margin-top:18px">4. Balance de oro y gestión ambiental</h3><p>Oro alimentado ${fmt(b.feed,2)} g/h; oro recuperado final ${fmt(b.finalGold,2)} g/h; oro en residuos ${fmt(b.residue,2)} g/h; cierre de balance ${fmt(b.closure,4)}%; índice ambiental ${fmt(b.env,1)}/100; recirculación de agua ${r.waterRecycle}%.</p>
+ <h3 style="margin-top:18px">5. Automatización y control</h3><p>Instrumentos instalados: ${Object.entries(project.control.instruments).filter(x=>x[1]).map(x=>instrumentLabels[x[0]]).join(", ")||"ninguno"}. Perturbación probada: ${project.control.disturbance}; diagnóstico: ${project.control.diagnosis}/100.</p>
+ <div class="callout warning">Alcance y limitaciones: simulación académica simplificada. Las estimaciones no constituyen ingeniería de detalle ni predicción industrial. No incluye recetas químicas, diseño de seguridad de proceso, especificación real de reactivos ni validación ambiental. Un proyecto real requiere ensayos, balances verificados, proveedores, profesionales habilitados y permisos.</div>`;
+}
+function downloadReport(){
+ buildReport();
+ const textContent=$("reportContent").innerText;
+ const blob=new Blob([textContent],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="informe-tecnico-planta-aurifera.txt";a.click();URL.revokeObjectURL(url);
+}
+function renderAll(){
+ if(currentPage==="dashboard")renderDashboard();
+ if(currentPage==="chapter1"){readChapter1();renderSample();}
+ if(currentPage==="chapter2"){renderEquipment();renderComminution();}
+ if(currentPage==="chapter3")renderCIL();
+ if(currentPage==="chapter4")renderRecovery();
+ if(currentPage==="chapter5"){renderInstruments();renderControl();}
+ if(currentPage==="report")buildReport();
+}
+
+/* CONEXIÓN DE TODOS LOS CONTROLES AL MODELO GLOBAL */
+$("projectName").addEventListener("change",()=>{project.name=$("projectName").value;renderDashboard();});
+$("budget").addEventListener("change",()=>{project.budget=n("budget");});
+["crusherFeed","crusherProduct","crusherStages","millFeed","millProduct","millRate","grindCondition","returnFraction","transportCapacity","availability","classification","transport"].forEach(id=>$(id).addEventListener("input",()=>{readChapter2();renderComminution();}));
+["classification","transport"].forEach(id=>$(id).addEventListener("change",()=>{readChapter2();renderComminution();}));
+["gravityEnabled","gravityEquipment","tankCount","tankVolume","solids","residenceTarget","chemIndex","carbonIndex","agitation"].forEach(id=>$(id).addEventListener("input",()=>{renderCIL();}));
+["gravityEnabled","gravityEquipment"].forEach(id=>$(id).addEventListener("change",()=>{renderCIL();}));
+["carbonSeparation","finalRecovery","carbonRecycle","solutionTreatment","tailings","waterRecycle","environmentMonitoring"].forEach(id=>$(id).addEventListener("input",()=>{renderRecovery();}));
+["solutionTreatment","tailings","environmentMonitoring"].forEach(id=>$(id).addEventListener("change",()=>{renderRecovery();}));
+$("disturbance").addEventListener("change",()=>{project.control.disturbance=$("disturbance").value;});
+$("operatorAction").addEventListener("change",()=>{project.control.action=$("operatorAction").value;});
+
+/* INICIALIZACIÓN */
+function init(){
+ $("projectName").value=project.name;$("budget").value=project.budget;
+ const s=project.sample;
+ Object.entries({sampleName:s.name,grade:s.grade,hardness:s.hardness,feedSize:s.feedSize,moisture:s.moisture,density:s.density,liberation:s.liberation,capacity:s.capacity,mineralogy:s.mineralogy,goldOccurrence:s.occurrence,route:s.route}).forEach(([id,v])=>$(id).value=v);
+ const c=project.comminution;Object.entries(c).forEach(([id,v])=>{if($(id))$(id).value=v});
+ const x=project.extraction;Object.entries(x).forEach(([id,v])=>{if($(id))$(id).value=v});
+ const r=project.recovery;Object.entries(r).forEach(([id,v])=>{if($(id))$(id).value=v});
+ renderSample();renderEquipment();renderComminution();renderCIL();renderRecovery();unlockNav();renderDashboard();
+}
+init();
+</script>
+</body>
+</html>
